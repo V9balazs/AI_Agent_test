@@ -1,10 +1,9 @@
 from datetime import datetime
 
 from ddgs import DDGS
-from langchain.tools import Tool, StructuredTool
+from langchain.tools import Tool
 from langchain_community.tools import WikipediaQueryRun
 from langchain_community.utilities import WikipediaAPIWrapper
-from pydantic import BaseModel, Field
 
 
 def ddg_search(query: str) -> str:
@@ -25,22 +24,20 @@ def ddg_search(query: str) -> str:
         return f"Search failed: {str(e)}"
 
 
-def save_to_text(content: str):
-    """Save research content to a file with timestamp."""
+def save_to_txt(data: str, filename: str = "research_output.txt"):
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    filename = f"research_output_{datetime.now().strftime('%Y%m%d_%H%M%S')}.txt"
-    formatted_text = f"--- Research Output ---\nTimestamp: {timestamp}\n\n{content}\n\n"
+    formatted_text = f"--- Research Output ---\nTimestamp: {timestamp}\n\n{data}\n\n"
 
-    with open(filename, "w", encoding="utf-8") as f:
+    with open(filename, "a", encoding="utf-8") as f:
         f.write(formatted_text)
 
-    return f"Research data successfully saved to {filename}"
+    return f"Data successfully saved to {filename}"
 
 
 save_tool = Tool(
     name="save_text_to_file",
-    func=save_to_text,
-    description="Saves research content to a text file. Pass the complete research data as a single string parameter.",
+    func=save_to_txt,
+    description="Saves structured research data to a text file.",
 )
 
 search_tool = Tool(
@@ -49,5 +46,5 @@ search_tool = Tool(
     description="Search the web for information using DuckDuckGo",
 )
 
-api_wrapper = WikipediaAPIWrapper(top_k_results=5, doc_content_chars_max=100)
+api_wrapper = WikipediaAPIWrapper(top_k_results=1, doc_content_chars_max=100)
 wiki_tool = WikipediaQueryRun(api_wrapper=api_wrapper)

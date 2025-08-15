@@ -26,17 +26,8 @@ prompt = ChatPromptTemplate.from_messages(
             "system",
             """
             You are a research assistant that will help generate a research paper.
-            Answer the user query and use necessary tools to gather information.
-            
-            Available tools:
-            - search: Search the web for information
-            - WikipediaQueryRun: Search Wikipedia for information  
-            - save_text_to_file: Save research data to a file (requires 'data' parameter with the content to save)
-            
-            When saving data, always provide the actual research content in the 'data' parameter.
-            After gathering information, compile your research and save it using the save_text_to_file tool.
-            
-            Wrap your final output in this format and provide no other text:\n{format_instructions}
+            Answer the user query and use neccessary tools. 
+            Wrap the output in this format and provide no other text\n{format_instructions}
             """,
         ),
         ("placeholder", "{chat_history}"),
@@ -51,7 +42,6 @@ agent = create_tool_calling_agent(llm=llm, prompt=prompt, tools=tools)
 agent_executer = AgentExecutor(agent=agent, tools=tools, verbose=True)
 query = input("What can i help you research? ")
 raw_response = agent_executer.invoke({"query": query})
-print(raw_response)
 
 try:
     structured_response = parser.parse(raw_response.get("output")[0]["text"])
